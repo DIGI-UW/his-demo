@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.ozonehis</groupId>
+    <artifactId>maven-parent</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </parent>
+
+  <groupId>org.uwdigi.ozone</groupId>
+  <artifactId>namibia-demo</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+  </properties>
+
+  <dependencies>
+    <!-- TODO: Add any implementation-specific dependencies -->
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <!-- Ozone's own OpenMRS configuration, which build-openmrs-distro drops along with the RefApp's -->
+            <id>Unpack Ozone OpenMRS configs</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>unpack</goal>
+            </goals>
+            <configuration>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>com.ozonehis</groupId>
+                  <artifactId>ozone-openmrs-configs</artifactId>
+                  <version>${ozone.version}</version>
+                  <type>zip</type>
+                </artifactItem>
+              </artifactItems>
+              <outputDirectory>${project.build.directory}/ozone-openmrs-configs</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>Copy custom Docker Compose files</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/${project.artifactId}-${project.version}/run/docker</outputDirectory>
+              <overwrite>true</overwrite>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/scripts</directory>
+                  <includes>
+                    <include>docker-compose-*.yml</include>
+                  </includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <!-- Only take the RefApp's frontend config files, not every JSON file in the SDK's frontend build -->
+            <id>Copy OpenMRS SPA configuration</id>
+            <phase>process-resources</phase>
+            <configuration>
+              <target>
+                <copy todir="${project.build.directory}/${project.artifactId}-${project.version}/distro/configs/openmrs/frontend_config">
+                  <fileset dir="${project.build.directory}/sdk-distro/web/openmrs_spa"
+                           includes="*/*.json" excludes="openmrs-esm-*/**" erroronmissingdir="false"/>                </copy>
+              </target>
+            </configuration>
+            <goals>
+              <goal>run</goal>
+            </goals>
+          </execution>
+          <execution>
+            <!-- Places Ozone's Initializer files in an "ozone-distro" content package folder so they are ordered after the RefApp's -->
+            <id>Add Ozone OpenMRS configs</id>
+            <phase>process-resources</phase>
+            <configuration>
+              <target>
+                <property name="oz" value="${project.build.directory}/ozone-openmrs-configs"/>
+                <property name="out" value="${project.build.directory}/${project.artifactId}-${project.version}/distro/configs/openmrs"/>
+                <copy todir="${out}/initializer_config">
+                  <fileset dir="${oz}/initializer_config"/>
+                  <regexpmapper from="^([^/]+)/(.*)$" to="\1/ozone-distro/\2" handledirsep="true"/>
+                </copy>
+                <copy todir="${out}/frontend_config">
+                  <fileset dir="${oz}/frontend_config"/>
+                </copy>
+                <copy todir="${out}/properties">
+                  <fileset dir="${oz}/properties"/>
+                </copy>
+                <!-- Replace Ozone's prebuilt frontend with the one the SDK built from the parent distro -->
+                <delete dir="${project.build.directory}/${project.artifactId}-${project.version}/distro/binaries/openmrs/frontend"/>
+                <copy todir="${project.build.directory}/${project.artifactId}-${project.version}/distro/binaries/openmrs/frontend">
+                  <fileset dir="${project.build.directory}/sdk-distro/web/openmrs_spa"/>
+                </copy>
+              </target>
+            </configuration>
+            <goals>
+              <goal>run</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <repositories>
+    <repository>
+      <id>mks-nexus-public</id>
+      <url>https://nexus.mekomsolutions.net/repository/maven-public/</url>
+    </repository>
+  </repositories>
+
+  <profiles>
+    <profile>
+      <id>validator</id>
+      <build>
+        <plugins>
+          <!-- hooking the OpenMRS config validation to the integration-test phase -->
+          <plugin>
+            <groupId>org.openmrs.maven.plugins</groupId>
+            <artifactId>openmrs-packager-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>Validate OpenMRS configuration</id>
+                <phase>integration-test</phase>
+                <goals>
+                  <goal>validate-configurations</goal>
+                </goals>
+                <configuration>
+                  <sourceDir>${project.build.directory}/${project.artifactId}-${project.version}/distro/configs/openmrs/initializer_config</sourceDir>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

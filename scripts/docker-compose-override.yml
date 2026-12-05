@@ -1,0 +1,28 @@
+services:
+  openmrs:
+    image: openmrs/openmrs-reference-application-3-backend:3.8.0
+  # Override the frontend
+  frontend:
+    image: openmrs/openmrs-reference-application-3-frontend:3.8.0
+    volumes: !override
+      - "${OPENMRS_FRONTEND_CONFIG_PATH}:/usr/share/nginx/html/configs"
+  oe.openelis.org:
+    image: itechuw/openelis-global-2:3.3.0
+  fhir.openelis.org:
+    image: itechuw/openelis-global-2-fhir:3.3.0
+    ports: !reset []
+  frontend.openelis.org:
+    image: itechuw/openelis-global-2-frontend:3.3.0
+  odoo:
+    image: mekomsolutions/odoo:17-1.0.0
+  # remove existing ports
+  mysql:
+    ports: !reset []
+  postgresql:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  redis-insight:
+    ports: !reset []
+  oe-proxy:
+    ports: !reset []

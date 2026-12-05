@@ -1,0 +1,38 @@
+services:
+  openelis-analyzer-bridge:
+    image: itechuw/openelis-global-2-analyzer-bridge:3.3.0
+    platform: linux/amd64
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-UTC}
+      BRIDGE_PAIRING_CODE: ${ANALYZER_BRIDGE_PAIRING_CODE:-}
+      BRIDGE_FILE_ENABLED: "true"
+      BRIDGE_FILE_STATE_STORE_PATH: /data/openelis-analyzer-bridge/state.db
+      BRIDGE_OUTBOX_DB_PATH: /data/openelis-analyzer-bridge/outbox.db
+      ORG_ITECH_AHB_FORWARD_HTTP_SERVER_URI: https://oe.openelis.org:8443/OpenELIS-Global
+      JDK_JAVA_OPTIONS: -Djavax.net.ssl.trustStore=/etc/openelis-global/truststore -Djavax.net.ssl.trustStorePassword=${SSL_TRUSTSTORE_PASSWORD:-tspass} -Djavax.net.ssl.trustStoreType=PKCS12
+      ORG_ITECH_AHB_MLLP_ENABLED: "true"
+      ORG_ITECH_AHB_MLLP_PORT: "2575"
+    ports:                      # so analyzers on your network can reach it
+      - "12000:12001"           # ASTM LIS1-A
+      - "12010:12011"           # ASTM E1381-95
+      - "2575:2575"             # HL7 MLLP
+    volumes:
+      - "${OPENELIS_TRUST_STORE:-key_trust-store-volume}:/etc/openelis-global:ro"
+      - openelis-bridge-imports:/data/analyzer-imports
+      - openelis-bridge-state:/data/openelis-analyzer-bridge   # holds undelivered results; keep it
+    networks:
+      ozone:
+        aliases: [bridge.openelis.org]
+
+  oe.openelis.org:
+    environment:
+      ANALYZER_BRIDGE_URL: https://bridge.openelis.org:8443
+      ANALYZER_BRIDGE_PAIRING_CODE: ${ANALYZER_BRIDGE_PAIRING_CODE:-}
+
+volumes:
+  openelis-bridge-imports: ~
+  openelis-bridge-state: ~
