@@ -1,0 +1,3 @@
+Uuid,Void/Retire,Same as mappings,Fully specified name:en,Short name:en,Description:en,Data class,Data type,Absolute low,Units,Allow decimals,_version:1,_order:1000
+cf0e46ca-c0e6-403c-87f5-7c8ae19f3ab6,,LOINC:29615-2,Hepatitis B viral load,HBV viral load,Hepatitis B virus DNA quantity in serum or plasma by NAA with probe detection (matches OpenELIS HEPATITISBVIRALLOAD).,Test,Numeric,0,IU/mL,Yes,,
+accfb213-c90b-4b39-a1b9-398d4d90f3fb,,LOINC:11011-4,Hepatitis C viral load,HCV viral load,Hepatitis C virus RNA quantity in serum or plasma by NAA with probe detection (matches OpenELIS HEPATITISCVIRALLOAD).,Test,Numeric,0,IU/mL,Yes,,

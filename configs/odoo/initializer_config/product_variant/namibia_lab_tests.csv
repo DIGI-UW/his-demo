@@ -1,0 +1,8 @@
+id,name,categ_id/id,type,purchase_ok,invoice_policy,lst_price
+init.856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,HIV viral load,init.categ_services_lab_test_orders,service,FALSE,Ordered quantities,45.0
+init.165853AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,COVID-19 IgM/IgG rapid test,init.categ_services_lab_test_orders,service,FALSE,Ordered quantities,48.0
+init.cf0e46ca-c0e6-403c-87f5-7c8ae19f3ab6,Hepatitis B viral load,init.categ_services_lab_test_orders,service,FALSE,Ordered quantities,41.0
+init.accfb213-c90b-4b39-a1b9-398d4d90f3fb,Hepatitis C viral load,init.categ_services_lab_test_orders,service,FALSE,Ordered quantities,38.0
+init.164926AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,Dengue virus real time RT-PCR in serum or plasma,init.categ_services_lab_test_orders,service,FALSE,Ordered quantities,41.0
+init.165840AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,SARS-CoV-2 RNA detection (PCR),init.categ_services_lab_test_orders,service,FALSE,Ordered quantities,42.0
+init.161426AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,Malarial parasites by smear test,init.categ_services_lab_test_orders,service,FALSE,Ordered quantities,43.0

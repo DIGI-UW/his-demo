@@ -1,0 +1,39 @@
+<config>
+  <globalProperties>
+    <!-- OpenELIS's FHIR store; ${LABONFHIR_LIS_URL} is filled in by the env-substitution service -->
+    <globalProperty>
+      <property>labonfhir.lisUrl</property>
+      <value>${LABONFHIR_LIS_URL}</value>
+    </globalProperty>
+    <globalProperty>
+      <property>labonfhir.authType</property>
+      <value>Basic</value>
+    </globalProperty>
+    <globalProperty>
+      <property>labonfhir.activateFhirPush</property>
+      <value>true</value>
+    </globalProperty>
+    <!--
+      Owner of the Tasks pushed to OpenELIS (OpenMRS's "Unknown Provider"). OpenELIS polls for Tasks owned by
+      this Practitioner, so it must match org.openelisglobal.remote.source.identifier, which pom.xml sets.
+    -->
+    <globalProperty>
+      <property>labonfhir.lisUserUuid</property>
+      <value>f9badd80-ab76-11e2-9e96-0800200c9a66</value>
+    </globalProperty>
+    <!-- Patients are sent to OpenELIS with their OpenMRS ID -->
+    <globalProperty>
+      <property>labonfhir.openmrsPatientIdentifier.uuid</property>
+      <value>05a29f94-c0ed-11e2-94be-8c13b969e334</value>
+    </globalProperty>
+    <!-- Push each lab order as it is saved, rather than waiting for its encounter -->
+    <globalProperty>
+      <property>labonfhir.labUpdateTriggerObject</property>
+      <value>Order</value>
+    </globalProperty>
+    <globalProperty>
+      <property>labonfhir.orderTestUuids</property>
+      <value>856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,165853AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,cf0e46ca-c0e6-403c-87f5-7c8ae19f3ab6,accfb213-c90b-4b39-a1b9-398d4d90f3fb,164926AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,165840AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,161426AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</value>
+    </globalProperty>
+  </globalProperties>
+</config>

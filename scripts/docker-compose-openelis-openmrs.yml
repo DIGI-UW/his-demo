@@ -1,0 +1,13 @@
+# Connects OpenMRS lab orders to OpenELIS. OpenMRS's labonfhir module pushes each order to OpenELIS's FHIR
+# store, OpenELIS polls that store for new orders, and labonfhir polls it for completed results.
+services:
+  openmrs:
+    environment:
+      # Read by labonfhir as the labonfhir.username / labonfhir.password runtime properties
+      OMRS_EXTRA_LABONFHIR_USERNAME: ${OPENELIS_FHIR_SERVER_USERNAME}
+      OMRS_EXTRA_LABONFHIR_PASSWORD: ${OPENELIS_FHIR_SERVER_PASSWORD}
+
+  env-substitution:
+    environment:
+      - LABONFHIR_LIS_URL=${EIP_OPENELIS_FHIR_URL:-http://fhir.openelis.org:8080}/fhir/
+      - OPENELIS_REMOTE_SOURCE_URL=${EIP_OPENELIS_FHIR_URL:-http://fhir.openelis.org:8080}/fhir/

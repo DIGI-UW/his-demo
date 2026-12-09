@@ -69,6 +69,14 @@
                     <include>docker-compose-*.yml</include>
                   </includes>
                 </resource>
+                <!--
+                  Replaces Ozone's OpenELIS proxy config with one that passes on Traefik's X-Forwarded-Proto/Port,
+                  which OpenELIS needs to build its SAML and redirect URLs behind TLS
+                -->
+                <resource>
+                  <directory>${project.basedir}/scripts/proxy</directory>
+                  <targetPath>proxy</targetPath>
+                </resource>
               </resources>
             </configuration>
           </execution>
@@ -116,6 +124,42 @@
                 <copy todir="${project.build.directory}/${project.artifactId}-${project.version}/distro/binaries/openmrs/frontend">
                   <fileset dir="${project.build.directory}/sdk-distro/web/openmrs_spa"/>
                 </copy>
+              </target>
+            </configuration>
+            <goals>
+              <goal>run</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>Add Namibia frontend config</id>
+            <phase>process-resources</phase>
+            <configuration>
+              <target>
+                <replaceregexp file="${project.build.directory}/${project.artifactId}-${project.version}/run/docker/.env"
+                               byline="true"
+                               match="^SPA_CONFIG_URLS=((?:(?!namibia-frontend-config\.json).)*)$"
+                               replace="SPA_CONFIG_URLS=\1,/openmrs/spa/configs/namibia-frontend-config.json"/>
+              </target>
+            </configuration>
+            <goals>
+              <goal>run</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>Point OpenELIS at OpenMRS lab orders</id>
+            <phase>process-resources</phase>
+            <configuration>
+              <target>
+                <property name="oeProps" value="${project.build.directory}/${project.artifactId}-${project.version}/distro/binaries/openelis/configs/properties/common.properties"/>
+                <replaceregexp file="${oeProps}" byline="true"
+                               match="^org\.openelisglobal\.remote\.source\.uri=.*$"
+                               replace="org.openelisglobal.remote.source.uri=$${OPENELIS_REMOTE_SOURCE_URL}"/>
+                <replaceregexp file="${oeProps}" byline="true"
+                               match="^org\.openelisglobal\.remote\.source\.updateStatus=.*$"
+                               replace="org.openelisglobal.remote.source.updateStatus=true"/>
+                <replaceregexp file="${oeProps}" byline="true"
+                               match="^org\.openelisglobal\.remote\.source\.identifier=.*$"
+                               replace="org.openelisglobal.remote.source.identifier=Practitioner/f9badd80-ab76-11e2-9e96-0800200c9a66"/>
               </target>
             </configuration>
             <goals>

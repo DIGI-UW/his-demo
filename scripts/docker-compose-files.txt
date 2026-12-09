@@ -11,4 +11,5 @@ docker-compose-backup.yml
 docker-compose-eip-odoo-openmrs.yml
 docker-compose-eip-odoo-openmrs-sso.yml
 docker-compose-eip-odoo-openelis.yml
+docker-compose-openelis-openmrs.yml
 docker-compose-override.yml
